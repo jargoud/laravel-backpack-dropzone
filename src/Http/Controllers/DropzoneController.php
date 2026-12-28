@@ -7,7 +7,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Pion\Laravel\ChunkUpload\Exceptions\UploadMissingFileException;
-use Pion\Laravel\ChunkUpload\Handler\AbstractHandler;
 use Pion\Laravel\ChunkUpload\Receiver\FileReceiver;
 
 class DropzoneController extends Controller
@@ -15,15 +14,13 @@ class DropzoneController extends Controller
     /**
      * Handles the file upload
      *
-     * @param FileReceiver $receiver
-     * @return JsonResponse
      * @throws UploadMissingFileException
      */
     public function uploadFile(FileReceiver $receiver): JsonResponse
     {
         // check if the upload is success, throw exception or return response you need
         if ($receiver->isUploaded() === false) {
-            throw new UploadMissingFileException();
+            throw new UploadMissingFileException;
         }
         // receive the file
         $save = $receiver->receive();
@@ -35,19 +32,15 @@ class DropzoneController extends Controller
         }
 
         // we are in chunk mode, lets send the current progress
-        /** @var AbstractHandler $handler */
         $handler = $save->handler();
 
         return response()->json([
-            "done" => $handler->getPercentageDone(),
+            'done' => $handler->getPercentageDone(),
         ]);
     }
 
     /**
      * Saves the file
-     *
-     * @param UploadedFile $file
-     * @return JsonResponse
      */
     protected function saveFile(UploadedFile $file): JsonResponse
     {
@@ -55,7 +48,7 @@ class DropzoneController extends Controller
         // Group files by mime type
         $mime = str_replace('/', '-', $file->getMimeType());
         // Group files by the date (week
-        $dateFolder = date("Y-m-W");
+        $dateFolder = date('Y-m-W');
 
         // Build the file path
         $filePath = "upload/$mime/$dateFolder/";
@@ -73,18 +66,16 @@ class DropzoneController extends Controller
 
     /**
      * Create unique filename for uploaded file
-     * @param UploadedFile $file
-     * @return string
      */
     protected function createFilename(UploadedFile $file): string
     {
         $extension = $file->getClientOriginalExtension();
 
         // Filename without extension
-        $filename = str_replace("." . $extension, "", $file->getClientOriginalName());
+        $filename = str_replace('.'.$extension, '', $file->getClientOriginalName());
 
         // Add timestamp hash to name of the file
-        $filename .= "_" . md5(time()) . "." . $extension;
+        $filename .= '_'.md5(time()).'.'.$extension;
 
         return $filename;
     }

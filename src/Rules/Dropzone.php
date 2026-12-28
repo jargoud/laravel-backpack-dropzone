@@ -9,12 +9,10 @@ use Illuminate\Support\Str;
 
 class Dropzone implements Rule
 {
-    public function __construct(protected array $mimeTypes = [], protected ?Closure $isExistingUrlCallback = null)
-    {
-    }
+    public function __construct(protected array $mimeTypes = [], protected ?Closure $isExistingUrlCallback = null) {}
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function passes($attribute, $value): bool
     {
@@ -26,19 +24,20 @@ class Dropzone implements Rule
             return empty($this->mimeTypes) || in_array($disk->mimeType($value), $this->mimeTypes);
         }
 
-        if (!empty($this->isExistingUrlCallback)) {
+        if (! empty($this->isExistingUrlCallback)) {
             $callback = $this->isExistingUrlCallback;
+
             return $callback($value);
         }
 
-        $publicRelativePath = Str::replaceFirst(url("/"), "", $value);
+        $publicRelativePath = Str::replaceFirst(url('/'), '', $value);
         $publicAbsolutePath = public_path($publicRelativePath);
 
         return file_exists($publicAbsolutePath);
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function message(): string
     {
