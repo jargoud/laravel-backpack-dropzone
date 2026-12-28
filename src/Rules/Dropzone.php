@@ -3,18 +3,27 @@
 namespace Jargoud\LaravelBackpackDropzone\Rules;
 
 use Closure;
-use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class Dropzone implements Rule
+class Dropzone implements ValidationRule
 {
     public function __construct(protected array $mimeTypes = [], protected ?Closure $isExistingUrlCallback = null) {}
 
     /**
      * {@inheritDoc}
      */
-    public function passes($attribute, $value): bool
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! $this->passes($value)) {
+            $fail('validation.mimetypes')->translate([
+                'values' => implode(',', $this->mimeTypes),
+            ]);
+        }
+    }
+
+    protected function passes(mixed $value): bool
     {
         $disk = Storage::disk(
             config('dropzone.storage.destination_disk')
@@ -34,18 +43,5 @@ class Dropzone implements Rule
         $publicAbsolutePath = public_path($publicRelativePath);
 
         return file_exists($publicAbsolutePath);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public function message(): string
-    {
-        return trans(
-            'validation.mimetypes',
-            [
-                'values' => implode(',', $this->mimeTypes),
-            ]
-        );
     }
 }
